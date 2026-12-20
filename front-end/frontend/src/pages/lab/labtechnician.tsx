@@ -141,7 +141,7 @@ export const LabTechnicianPage: React.FC = () => {
       <div className="p-6 max-w-5xl mx-auto">
         <div className="page-actions">
           <h1 className="text-xl font-bold text-slate-900">
-            Laboratory Dashboard & Orders
+            Laboratory Dashboard
           </h1>
         </div>
 
