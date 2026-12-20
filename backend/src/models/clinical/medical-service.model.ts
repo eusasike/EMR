@@ -78,7 +78,7 @@ export const createMedicalServiceSchema = z.object({
     .string()
     .min(1, "Category is required")
     .max(50, "Category cannot exceed 50 characters"),
-  price: z.number().positive("Price must be a positive number"),
+  price: z.coerce.number().min(0, "Price cannot be negative").default(0),
   isActive: z.boolean().optional(),
 });
 
@@ -104,7 +104,7 @@ export const medicalServiceCreatedEventSchema = z.object({
   facilityId: z.string(),
   name: z.string(),
   category: z.string(),
-  price: z.number(),
+  price: z.coerce.number().min(0, "Price cannot be negative").default(0),
   isActive: z.boolean(),
   timestamp: z.string(),
 });
@@ -114,7 +114,7 @@ export const medicalServiceUpdatedEventSchema = z.object({
   serviceId: z.string(),
   name: z.string(),
   category: z.string(),
-  price: z.number(),
+  price: z.coerce.number().min(0, "Price cannot be negative").default(0),
   isActive: z.boolean(),
   timestamp: z.string(),
 });
@@ -124,7 +124,7 @@ export const serviceProvidedEventSchema = z.object({
   visitId: z.string(),
   serviceId: z.string(),
   providedById: z.string(),
-  unitPrice: z.number(),
+  unitPrice: z.coerce.number().min(0, "Unit price cannot be negative").default(0),
   isActive: z.boolean().optional().default(true),
   timestamp: z.string(),
 });
@@ -148,8 +148,8 @@ export const createPrescriptionSchema = z.object({
     .array(
       z.object({
         productId: z.string().uuid("Invalid product ID format"),
-        quantity: z.number().positive("Quantity must be a positive number"),
-        unitPrice: z.number().nonnegative("Unit price cannot be negative"),
+        quantity: z.coerce.number().min(0, "Quantity cannot be negative").default(0),
+        unitPrice: z.coerce.number().min(0, "Unit price cannot be negative").default(0),
         dosage: z.string().optional(),
         duration: z.string().optional(),
       }),
