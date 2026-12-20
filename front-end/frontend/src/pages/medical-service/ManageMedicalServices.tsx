@@ -236,7 +236,7 @@ export const ManageMedicalServicesPage: React.FC = () => {
                       <td>
                         <span className="code-badge">{s.category}</span>
                       </td>
-                      <td>${Number(s.price).toFixed(2)}</td>
+                      <td>{Number(s.price).toFixed(2)}</td>
                       <td>
                         <span
                           style={{
@@ -331,7 +331,7 @@ export const ManageMedicalServicesPage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Price ($)</label>
+                  <label className="form-label">Price (Tsh)</label>
                   <input
                     type="number"
                     step="0.01"
