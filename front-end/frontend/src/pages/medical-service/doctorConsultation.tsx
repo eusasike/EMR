@@ -757,7 +757,7 @@ export const DoctorConsultationPage: React.FC = () => {
                               {item.notes || "—"}
                             </td>
                             <td className="font-medium">
-                              ${Number(item.unitPrice).toFixed(2)}
+                              Tsh{Number(item.unitPrice).toFixed(2)}
                             </td>
                             <td>
                               {isLab ? (
@@ -923,7 +923,7 @@ export const DoctorConsultationPage: React.FC = () => {
                               )}
                             </td>
                             <td className="p-2">
-                              ${item.unitPrice.toFixed(2)}
+                              Tsh{item.unitPrice.toFixed(2)}
                             </td>
                             <td className="p-2">
                               <input
@@ -1071,7 +1071,7 @@ export const DoctorConsultationPage: React.FC = () => {
                             {item.productName || "Product"}
                           </td>
                           <td className="p-2">
-                            ${Number(item.unitPrice).toFixed(2)}
+                            Tsh{Number(item.unitPrice).toFixed(2)}
                           </td>
                           <td className="p-2">
                             <input
