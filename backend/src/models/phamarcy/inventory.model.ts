@@ -73,7 +73,7 @@ export const createProductSchema = z.object({
   name: z.string().min(1, "Product name is required").trim(),
   description: z.string().optional(),
   category: ProductCategoryEnum.default("PILLS"),
-  unitPrice: z.number().positive("Unit price must be greater than zero"),
+  unitPrice: z.number().nonnegative("Unit price cannot be negative"),
   reorderLevel: z.number().int().nonnegative().default(10),
 });
 
@@ -104,7 +104,7 @@ export const createBatchSchema = z.object({
     .number()
     .int()
     .positive("Initial quantity must be greater than zero"),
-  costPrice: z.number().positive("Cost price must be positive").optional(),
+  costPrice: z.number().nonnegative("Cost price cannot be negative").optional(),
   expiryDate: z
     .string()
     .datetime({ message: "Expiry date must be a valid ISO string" }),
@@ -117,7 +117,7 @@ export const updateBatchSchema = z.object({
     .int()
     .nonnegative("Quantity cannot be negative")
     .optional(),
-  costPrice: z.number().positive("Cost price must be positive").optional(),
+  costPrice: z.number().nonnegative("Cost price cannot be negative").optional(),
   expiryDate: z
     .string()
     .datetime({ message: "Expiry date must be a valid ISO string" })
@@ -146,7 +146,7 @@ export const dispenseItemInputSchema = z.object({
   productId: z.string().uuid("Invalid Product ID"),
   batchId: z.string().uuid("Invalid Batch ID"),
   quantity: z.number().int().positive("Quantity must be at least 1"),
-  unitPrice: z.number().positive("Unit price must be positive"),
+  unitPrice: z.number().nonnegative("Unit price cannot be negative"),
 });
 
 export const createDispenseRecordSchema = z.object({
