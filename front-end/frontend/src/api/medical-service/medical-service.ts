@@ -188,16 +188,21 @@ export const getMedicalServicesApi = async (query?: {
 export const createMedicalServiceApi = async (
   data: CreateMedicalServiceDTO,
 ) => {
-  if (data.price <= 0) {
-    throw new Error("Price must be a positive number.");
+  const price = Number(data.price);
+  if (Number.isNaN(price) || price < 0) {
+    throw new Error("Price must be 0 or greater.");
   }
   const facilityId = getFacilityIdFromStorage();
 
-  const response = await api.post("/medical-services", data, {
-    headers: {
-      "x-facility-id": facilityId,
+  const response = await api.post(
+    "/medical-services",
+    { ...data, price },
+    {
+      headers: {
+        "x-facility-id": facilityId,
+      },
     },
-  });
+  );
   return response.data.data || response.data;
 };
 
@@ -206,6 +211,14 @@ export const updateMedicalServiceApi = async (
   id: string,
   data: UpdateMedicalServiceDTO,
 ): Promise<MedicalService> => {
+  if (data.price !== undefined) {
+    const price = Number(data.price);
+    if (Number.isNaN(price) || price < 0) {
+      throw new Error("Price must be 0 or greater.");
+    }
+    data = { ...data, price };
+  }
+
   const facilityId = getFacilityIdFromStorage();
   const response = await api.put(`/medical-services/${id}`, data, {
     headers: {

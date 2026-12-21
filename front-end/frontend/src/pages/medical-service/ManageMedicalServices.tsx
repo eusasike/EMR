@@ -104,8 +104,22 @@ export const ManageMedicalServicesPage: React.FC = () => {
     e.preventDefault();
     setError(null);
 
-    if (!name || !category || price === "") {
+    const trimmedName = name.trim();
+    const trimmedCategory = category.trim();
+    const numericPrice = Number(price);
+
+    if (
+      !trimmedName ||
+      !trimmedCategory ||
+      price === "" ||
+      Number.isNaN(numericPrice)
+    ) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (numericPrice < 0) {
+      setError("Price cannot be negative. Enter 0 for free services.");
       return;
     }
 
@@ -118,10 +132,10 @@ export const ManageMedicalServicesPage: React.FC = () => {
         return;
       }
 
-      const payload = {
-        name,
-        category,
-        price: Number(price),
+      const payload: CreateMedicalServiceDTO = {
+        name: trimmedName,
+        category: trimmedCategory,
+        price: numericPrice,
         isActive,
       };
 
@@ -129,7 +143,7 @@ export const ManageMedicalServicesPage: React.FC = () => {
         await updateMedicalServiceApi(editingId, payload);
         setSuccessMsg("Medical service updated successfully!");
       } else {
-        await createMedicalServiceApi(payload as CreateMedicalServiceDTO);
+        await createMedicalServiceApi(payload);
         setSuccessMsg("Medical service created successfully!");
       }
 
@@ -334,6 +348,7 @@ export const ManageMedicalServicesPage: React.FC = () => {
                   <label className="form-label">Price (Tsh)</label>
                   <input
                     type="number"
+                    min="0"
                     step="0.01"
                     value={price}
                     onChange={(e) =>
