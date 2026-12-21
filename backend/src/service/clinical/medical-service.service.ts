@@ -180,15 +180,8 @@ export class MedicalServiceService {
    * [ADMIN/DOCTOR]: Retrieves paginated list of medical services filtered by facility
    */
   async findMany(query: MedicalServiceQueryInput) {
-    const {
-      facilityId,
-      page = 1,
-      limit = 20,
-      category,
-      search,
-    } = medicalServiceQuerySchema.parse(query);
-
-    const skip = (page - 1) * limit;
+    const { facilityId, category, search } =
+      medicalServiceQuerySchema.parse(query);
 
     const where: Prisma.MedicalServiceWhereInput = {
       ...(facilityId && { facilityId }),
@@ -201,23 +194,20 @@ export class MedicalServiceService {
       }),
     };
 
-    const [total, records] = await Promise.all([
-      prisma.medicalService.count({ where }),
-      prisma.medicalService.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: { name: "asc" },
-      }),
-    ]);
+    const records = await prisma.medicalService.findMany({
+      where,
+      orderBy: { name: "asc" },
+    });
+
+    const total = records.length;
 
     return {
       data: records,
       meta: {
         total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        page: 1,
+        limit: total,
+        totalPages: total > 0 ? 1 : 0,
       },
     };
   }
