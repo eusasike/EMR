@@ -69,7 +69,7 @@ export interface VitalSignsInput {
   pulseRate?: number;
   respiratoryRate?: number;
   spo2?: number;
-  weight: number;
+  weight?: number;
   height?: number;
   notes?: string;
 }
@@ -149,9 +149,19 @@ export const recordVitalSignsApi = async (
   data: VitalSignsInput,
 ): Promise<VitalSignsRecord> => {
   try {
+    const payload: VitalSignsInput & { weight: number } = {
+      ...data,
+      weight:
+        data.weight === undefined ||
+        data.weight === null ||
+        Number.isNaN(Number(data.weight))
+          ? 0
+          : Number(data.weight),
+    };
+
     const response = await api.post<VitalSignsApiResponse>(
       "/vital-signs",
-      data,
+      payload,
     );
 
     if (response.data && response.data.data !== undefined) {

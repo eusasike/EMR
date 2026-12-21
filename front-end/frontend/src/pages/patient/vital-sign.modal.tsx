@@ -172,42 +172,54 @@ export function VitalSignsPage() {
   };
 
   // 4. Handle Form Submission (Handles both New Record and Update Modal)
+  const parseOptionalFloat = (val: string): number | undefined => {
+    const trimmed = val.trim();
+    if (!trimmed) return undefined;
+    const parsed = Number.parseFloat(trimmed);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
+
+  const parseOptionalInt = (val: string): number | undefined => {
+    const trimmed = val.trim();
+    if (!trimmed) return undefined;
+    const parsed = Number.parseInt(trimmed, 10);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
+
   const handleSubmitVitals = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
 
-    try {
-      setError(null);
-      setSuccessMsg(null);
+    if (isUpdateModalOpen && editingVitalId) {
       setLoading(true);
+      try {
+        // TODO: Call backend update API here when available, e.g. await updateVitalSignsApi(editingVitalId, updatePayload)
 
-      if (isUpdateModalOpen && editingVitalId) {
-        // TODO: Call your backend update API here, e.g., await updateVitalSignsApi(editingVitalId, payload);
+        const nextWeight = parseOptionalFloat(weight);
+        const nextHeight = parseOptionalFloat(height);
+        const nextTemperature = parseOptionalFloat(temperature);
+        const nextPulseRate = parseOptionalInt(pulseRate);
+        const nextSystolicBP = parseOptionalInt(systolicBP);
+        const nextDiastolicBP = parseOptionalInt(diastolicBP);
+        const nextRespiratoryRate = parseOptionalInt(respiratoryRate);
+        const nextSpo2 = parseOptionalInt(spo2);
+        const nextNotes = notes.trim() || undefined;
 
-        // 🌟 FIX: Immediately update the local 'recentVitals' state so the UI reflects changes
         setRecentVitals((prevVitals) =>
           prevVitals.map((vital) =>
             vital.id === editingVitalId
               ? {
                   ...vital,
-                  weight: weight ? parseFloat(weight) : vital.weight,
-                  height: height ? parseFloat(height) : vital.height,
-                  temperature: temperature
-                    ? parseFloat(temperature)
-                    : vital.temperature,
-                  pulseRate: pulseRate
-                    ? parseInt(pulseRate, 10)
-                    : vital.pulseRate,
-                  systolicBP: systolicBP
-                    ? parseInt(systolicBP, 10)
-                    : vital.systolicBP,
-                  diastolicBP: diastolicBP
-                    ? parseInt(diastolicBP, 10)
-                    : vital.diastolicBP,
-                  respiratoryRate: respiratoryRate
-                    ? parseInt(respiratoryRate, 10)
-                    : vital.respiratoryRate,
-                  spo2: spo2 ? parseInt(spo2, 10) : vital.spo2,
-                  notes: notes ? notes : vital.notes,
+                  weight: nextWeight ?? vital.weight,
+                  height: nextHeight ?? vital.height,
+                  temperature: nextTemperature ?? vital.temperature,
+                  pulseRate: nextPulseRate ?? vital.pulseRate,
+                  systolicBP: nextSystolicBP ?? vital.systolicBP,
+                  diastolicBP: nextDiastolicBP ?? vital.diastolicBP,
+                  respiratoryRate: nextRespiratoryRate ?? vital.respiratoryRate,
+                  spo2: nextSpo2 ?? vital.spo2,
+                  notes: nextNotes ?? vital.notes,
                 }
               : vital,
           ),
@@ -216,44 +228,56 @@ export function VitalSignsPage() {
         setSuccessMsg("Vital signs updated successfully!");
         setIsUpdateModalOpen(false);
         setEditingVitalId(null);
-      } else {
-        if (!selectedVisit) return;
-
-        if (selectedVisit.status !== "IN_PROGRESS") {
-          setError(
-            "Error: Vital signs can only be recorded for visits with status IN_PROGRESS.",
-          );
-          return;
-        }
-
-        const payload: VitalSignsInput = {
-          visitId: selectedVisit.id,
-          weight: parseFloat(weight),
-          temperature: temperature ? parseFloat(temperature) : undefined,
-          systolicBP: systolicBP ? parseInt(systolicBP, 10) : undefined,
-          diastolicBP: diastolicBP ? parseInt(diastolicBP, 10) : undefined,
-          pulseRate: pulseRate ? parseInt(pulseRate, 10) : undefined,
-          respiratoryRate: respiratoryRate
-            ? parseInt(respiratoryRate, 10)
-            : undefined,
-          spo2: spo2 ? parseInt(spo2, 10) : undefined,
-          height: height ? parseFloat(height) : undefined,
-          notes: notes ? notes : undefined,
-        };
-
-        await recordVitalSignsApi(payload);
-        setSuccessMsg(
-          "Vital signs recorded successfully and triage priority synchronized!",
-        );
-
-        setSelectedVisit(null);
-        setActiveVisits([]);
-        setSelectedPatient(null);
-        setSearchQuery("");
-        setPatients([]);
-        setRecentVitals([]);
+        resetFormFields();
+      } catch (err: unknown) {
+        const errorObj = err as Error;
+        setError(errorObj.message || "Failed to update vital signs.");
+      } finally {
+        setLoading(false);
       }
+      return;
+    }
 
+    if (!selectedVisit) return;
+
+    if (selectedVisit.status !== "IN_PROGRESS") {
+      setError(
+        "Error: Vital signs can only be recorded for visits with status IN_PROGRESS.",
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const resolvedWeight = parseOptionalFloat(weight);
+
+      const payload: VitalSignsInput = {
+        visitId: selectedVisit.id,
+        weight:
+          resolvedWeight !== undefined && resolvedWeight >= 0
+            ? resolvedWeight
+            : 0,
+        temperature: parseOptionalFloat(temperature),
+        systolicBP: parseOptionalInt(systolicBP),
+        diastolicBP: parseOptionalInt(diastolicBP),
+        pulseRate: parseOptionalInt(pulseRate),
+        respiratoryRate: parseOptionalInt(respiratoryRate),
+        spo2: parseOptionalInt(spo2),
+        height: parseOptionalFloat(height),
+        notes: notes.trim() || undefined,
+      };
+
+      await recordVitalSignsApi(payload);
+      setSuccessMsg(
+        "Vital signs recorded successfully and triage priority synchronized!",
+      );
+
+      setSelectedVisit(null);
+      setActiveVisits([]);
+      setSelectedPatient(null);
+      setSearchQuery("");
+      setPatients([]);
+      setRecentVitals([]);
       resetFormFields();
     } catch (err: unknown) {
       const errorObj = err as Error;
@@ -557,15 +581,15 @@ export function VitalSignsPage() {
             <form onSubmit={handleSubmitVitals}>
               <div className="form-grid">
                 <div className="form-group">
-                  <label className="form-label">Weight (kg) *</label>
+                  <label className="form-label">Weight (kg)</label>
                   <input
                     type="number"
                     step="0.1"
-                    required
+                    min="0"
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
                     className="form-input"
-                    placeholder="e.g., 70.5"
+                    placeholder="e.g., 70.5 (optional)"
                   />
                 </div>
 
@@ -574,10 +598,11 @@ export function VitalSignsPage() {
                   <input
                     type="number"
                     step="0.1"
+                    min="0"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
                     className="form-input"
-                    placeholder="e.g., 175"
+                    placeholder="e.g., 175 (optional)"
                   />
                 </div>
 
@@ -727,7 +752,7 @@ export function VitalSignsPage() {
                     <input
                       type="number"
                       step="0.1"
-                      required
+                      min="0"
                       value={weight}
                       onChange={(e) => setWeight(e.target.value)}
                       className="form-input"
