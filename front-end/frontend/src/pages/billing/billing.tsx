@@ -20,7 +20,12 @@ export const InvoiceBillingPage: React.FC = () => {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
-    "CASH" | "MOBILE_MONEY" | "CREDIT_CARD" | "BANK_TRANSFER" | "INSURANCE"
+    | "CASH"
+    | "MOBILE_MONEY"
+    | "CREDIT_CARD"
+    | "BANK_TRANSFER"
+    | "INSURANCE"
+    | "EXEMPTION"
   >("CASH");
   // const [transactionRef, setTransactionRef] = useState("");
 
@@ -350,7 +355,8 @@ export const InvoiceBillingPage: React.FC = () => {
                           | "MOBILE_MONEY"
                           | "CREDIT_CARD"
                           | "BANK_TRANSFER"
-                          | "INSURANCE",
+                          | "INSURANCE"
+                          | "EXEMPTION",
                       )
                     }
                     className="form-input"
@@ -360,6 +366,7 @@ export const InvoiceBillingPage: React.FC = () => {
                     <option value="CREDIT_CARD">Credit Card</option>
                     <option value="BANK_TRANSFER">Bank Transfer</option>
                     <option value="INSURANCE">Insurance</option>
+                    <option value="EXEMPTION">Exemption</option>
                   </select>
                 </div>
 

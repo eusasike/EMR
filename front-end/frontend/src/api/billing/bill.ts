@@ -13,7 +13,8 @@ export type PaymentMethod =
   | "MOBILE_MONEY"
   | "CREDIT_CARD"
   | "BANK_TRANSFER"
-  | "INSURANCE";
+  | "INSURANCE"
+  | "EXEMPTION";
 
 export type InvoiceStatus =
   | "PENDING"
