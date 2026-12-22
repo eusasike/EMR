@@ -106,7 +106,6 @@ export const PharmacyDispensePage: React.FC = () => {
         return {
           productId: item.productId,
           productName: item.product.name,
-          // 👈 Mapped to quantityOrdered from your backend payload
           quantity: item.quantityOrdered ?? item.quantity ?? 1,
           unitPrice: Number(
             item.product.unitPrice || item.product.unitPrice || 0,

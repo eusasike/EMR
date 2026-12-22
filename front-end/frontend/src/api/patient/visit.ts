@@ -176,3 +176,31 @@ export const recordVitalSignsApi = async (
     throw new Error(errorMessage, { cause: error });
   }
 };
+
+export const updateVitalSignsApi = async (
+  vitalId: string,
+  payload: Partial<Omit<VitalSignsInput, "visitId">>,
+): Promise<VitalSignsRecord> => {
+  try {
+    const response = await api.put<VitalSignsApiResponse | VitalSignsRecord>(
+      `/v1/vital-signs/${encodeURIComponent(vitalId)}`,
+      payload,
+    );
+
+    if (
+      response.data &&
+      typeof response.data === "object" &&
+      "data" in response.data &&
+      response.data.data !== undefined
+    ) {
+      return response.data.data;
+    }
+
+    return response.data as VitalSignsRecord;
+  } catch (error: unknown) {
+    const err = error as ApiErrorResponse;
+    const errorMessage =
+      err.response?.data?.message ?? "Failed to update vital signs";
+    throw new Error(errorMessage, { cause: error });
+  }
+};

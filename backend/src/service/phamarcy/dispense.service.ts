@@ -280,4 +280,129 @@ export class DispenseService {
       .catch(() => {});
     return prescriptions;
   }
+
+  /**
+   * Updates a prescription (notes and/or items) inside a transaction,
+   * invalidates related Redis caches, and publishes an audit event.
+   */
+  // async updatePrescription(params: {
+  //   prescriptionId: string;
+  //   facilityId: string;
+  //   updatedById: string;
+  //   patch: UpdatePrescriptionDTO;
+  // }) {
+  //   const { prescriptionId, facilityId, updatedById, patch } = params;
+
+  //   const { updatedPrescription, previousPrescription, mrn } =
+  //     await prisma.$transaction(async (tx) => {
+  //       // 1. Fetch existing prescription scoped to facility
+  //       const existing = await tx.prescription.findFirst({
+  //         where: { id: prescriptionId, facilityId },
+  //         include: {
+  //           items: true,
+  //           visit: {
+  //             include: {
+  //               patient: { select: { mrn: true } },
+  //             },
+  //           },
+  //         },
+  //       });
+
+  //       if (!existing) {
+  //         const err: any = new Error("PRESCRIPTION_NOT_FOUND");
+  //         err.status = 404;
+  //         throw err;
+  //       }
+
+  //       // 2. Guard: block edits if already dispensed
+  //       const existingDispense = await tx.dispenseRecord.findFirst({
+  //         where: { prescriptionId },
+  //         select: { id: true },
+  //       });
+
+  //       if (existingDispense) {
+  //         const err: any = new Error(
+  //           "PRESCRIPTION_ALREADY_DISPENSED_CANNOT_EDIT",
+  //         );
+  //         err.status = 409;
+  //         throw err;
+  //       }
+
+  //       // 3. Build update payload
+  //       const updateData: Prisma.PrescriptionUpdateInput = {};
+
+  //       if (patch.notes !== undefined) {
+  //         updateData.notes = patch.notes;
+  //       }
+
+  //       if (patch.items && patch.items.length > 0) {
+  //         updateData.items = {
+  //           deleteMany: {},
+  //           create: patch.items.map((item) => ({
+  //             product: { connect: { id: item.productId } },
+  //             quantityOrdered: item.quantityOrdered,
+  //             unitPrice: item.unitPrice,
+  //             dosage: item.dosage,
+  //             frequency: item.frequency,
+  //             duration: item.duration,
+  //             instructions: item.instructions,
+  //           })),
+  //         };
+  //       }
+
+  //       const updated = await tx.prescription.update({
+  //         where: { id: prescriptionId },
+  //         data: updateData,
+  //         include: {
+  //           visit: {
+  //             include: { patient: true },
+  //           },
+  //           items: {
+  //             include: { product: true },
+  //           },
+  //         },
+  //       });
+
+  //       return {
+  //         updatedPrescription: updated,
+  //         previousPrescription: existing,
+  //         mrn: existing.visit?.patient?.mrn,
+  //       };
+  //     });
+
+  //   // 4. Invalidate Redis caches
+  //   try {
+  //     const keysToDelete = [
+  //       `pharmacy:pending-prescriptions:${facilityId}`,
+  //       `pharmacy:pending-prescriptions:all`,
+  //     ];
+
+  //     if (mrn) {
+  //       keysToDelete.push(
+  //         `pharmacy:prescriptions:mrn:${mrn}:${facilityId}`,
+  //         `pharmacy:prescriptions:mrn:${mrn}:all`,
+  //       );
+  //     }
+
+  //     await Promise.all(keysToDelete.map((key) => redisClient.del(key)));
+  //   } catch (cacheError: any) {
+  //     console.error(
+  //       `⚠️ [Redis Cache Error] Failed to invalidate cache on prescription update:`,
+  //       cacheError.message,
+  //     );
+  //   }
+
+  //   // 5. Publish event for audit logging / downstream consumers
+  //   await this.publishEvent("pharmacy.prescription.updated", {
+  //     prescriptionId,
+  //     facilityId,
+  //     updatedById,
+  //     reason: patch.reason,
+  //     previousItems: previousPrescription.items,
+  //     newItems: updatedPrescription.items,
+  //     timestamp: new Date().toISOString(),
+  //   });
+
+  //   return updatedPrescription;
+  // }
 }

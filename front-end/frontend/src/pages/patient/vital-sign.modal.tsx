@@ -4,6 +4,7 @@ import { searchPatientApi, type Patient } from "../../api/patient/patient";
 import {
   getVisitsByMrnApi,
   recordVitalSignsApi,
+  updateVitalSignsApi,
   type Visit,
   type VitalSignsInput,
 } from "../../api/patient/visit";
@@ -186,40 +187,85 @@ export function VitalSignsPage() {
     return Number.isFinite(parsed) ? parsed : undefined;
   };
 
+  const stripUndefined = <T extends Record<string, unknown>>(
+    obj: T,
+  ): Partial<T> =>
+    Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value !== undefined),
+    ) as Partial<T>;
+
+  const unwrapVitalRecord = (
+    response: unknown,
+  ): Partial<VitalSignRecord> | undefined => {
+    if (!response || typeof response !== "object") return undefined;
+    const r = response as { data?: unknown };
+    if (r.data && typeof r.data === "object") {
+      return r.data as Partial<VitalSignRecord>;
+    }
+    return response as Partial<VitalSignRecord>;
+  };
+
+  const buildVitalsFields = (): Omit<VitalSignsInput, "visitId"> => ({
+    weight: parseOptionalFloat(weight) ?? 0,
+    height: parseOptionalFloat(height),
+    temperature: parseOptionalFloat(temperature),
+    pulseRate: parseOptionalInt(pulseRate),
+    systolicBP: parseOptionalInt(systolicBP),
+    diastolicBP: parseOptionalInt(diastolicBP),
+    respiratoryRate: parseOptionalInt(respiratoryRate),
+    spo2: parseOptionalInt(spo2),
+    notes: notes.trim() || undefined,
+  });
+
+  const getApiErrorMessage = (err: unknown, fallback: string): string => {
+    const errorObj = err as {
+      response?: { data?: { message?: string; error?: string } };
+      message?: string;
+    };
+    return (
+      errorObj?.response?.data?.message ||
+      errorObj?.response?.data?.error ||
+      errorObj?.message ||
+      fallback
+    );
+  };
+
   const handleSubmitVitals = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
 
+    // 1. Update existing vital signs record
     if (isUpdateModalOpen && editingVitalId) {
       setLoading(true);
       try {
-        // TODO: Call backend update API here when available, e.g. await updateVitalSignsApi(editingVitalId, updatePayload)
+        const fields = buildVitalsFields();
+        const updatePayload = stripUndefined({
+          weight: weight.trim() ? fields.weight : undefined,
+          height: fields.height,
+          temperature: fields.temperature,
+          pulseRate: fields.pulseRate,
+          systolicBP: fields.systolicBP,
+          diastolicBP: fields.diastolicBP,
+          respiratoryRate: fields.respiratoryRate,
+          spo2: fields.spo2,
+          notes: fields.notes,
+        });
 
-        const nextWeight = parseOptionalFloat(weight);
-        const nextHeight = parseOptionalFloat(height);
-        const nextTemperature = parseOptionalFloat(temperature);
-        const nextPulseRate = parseOptionalInt(pulseRate);
-        const nextSystolicBP = parseOptionalInt(systolicBP);
-        const nextDiastolicBP = parseOptionalInt(diastolicBP);
-        const nextRespiratoryRate = parseOptionalInt(respiratoryRate);
-        const nextSpo2 = parseOptionalInt(spo2);
-        const nextNotes = notes.trim() || undefined;
+        const response = await updateVitalSignsApi(
+          editingVitalId,
+          updatePayload,
+        );
+        const savedRecord = unwrapVitalRecord(response);
 
         setRecentVitals((prevVitals) =>
           prevVitals.map((vital) =>
             vital.id === editingVitalId
               ? {
                   ...vital,
-                  weight: nextWeight ?? vital.weight,
-                  height: nextHeight ?? vital.height,
-                  temperature: nextTemperature ?? vital.temperature,
-                  pulseRate: nextPulseRate ?? vital.pulseRate,
-                  systolicBP: nextSystolicBP ?? vital.systolicBP,
-                  diastolicBP: nextDiastolicBP ?? vital.diastolicBP,
-                  respiratoryRate: nextRespiratoryRate ?? vital.respiratoryRate,
-                  spo2: nextSpo2 ?? vital.spo2,
-                  notes: nextNotes ?? vital.notes,
+                  ...updatePayload,
+                  ...(savedRecord ?? {}),
+                  id: vital.id,
                 }
               : vital,
           ),
@@ -230,14 +276,14 @@ export function VitalSignsPage() {
         setEditingVitalId(null);
         resetFormFields();
       } catch (err: unknown) {
-        const errorObj = err as Error;
-        setError(errorObj.message || "Failed to update vital signs.");
+        setError(getApiErrorMessage(err, "Failed to update vital signs."));
       } finally {
         setLoading(false);
       }
       return;
     }
 
+    // 2. Create new vital signs record
     if (!selectedVisit) return;
 
     if (selectedVisit.status !== "IN_PROGRESS") {
@@ -249,22 +295,12 @@ export function VitalSignsPage() {
 
     setLoading(true);
     try {
-      const resolvedWeight = parseOptionalFloat(weight);
-
+      const fields = buildVitalsFields();
       const payload: VitalSignsInput = {
         visitId: selectedVisit.id,
+        ...fields,
         weight:
-          resolvedWeight !== undefined && resolvedWeight >= 0
-            ? resolvedWeight
-            : 0,
-        temperature: parseOptionalFloat(temperature),
-        systolicBP: parseOptionalInt(systolicBP),
-        diastolicBP: parseOptionalInt(diastolicBP),
-        pulseRate: parseOptionalInt(pulseRate),
-        respiratoryRate: parseOptionalInt(respiratoryRate),
-        spo2: parseOptionalInt(spo2),
-        height: parseOptionalFloat(height),
-        notes: notes.trim() || undefined,
+          fields.weight !== undefined && fields.weight >= 0 ? fields.weight : 0,
       };
 
       await recordVitalSignsApi(payload);
@@ -280,8 +316,7 @@ export function VitalSignsPage() {
       setRecentVitals([]);
       resetFormFields();
     } catch (err: unknown) {
-      const errorObj = err as Error;
-      setError(errorObj.message || "Failed to save vital signs.");
+      setError(getApiErrorMessage(err, "Failed to save vital signs."));
     } finally {
       setLoading(false);
     }
@@ -748,7 +783,7 @@ export function VitalSignsPage() {
               <form onSubmit={handleSubmitVitals} style={{ marginTop: "16px" }}>
                 <div className="form-grid">
                   <div className="form-group">
-                    <label className="form-label">Weight (kg) *</label>
+                    <label className="form-label">Weight (kg) </label>
                     <input
                       type="number"
                       step="0.1"
