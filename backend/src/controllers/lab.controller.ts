@@ -1,10 +1,10 @@
-// src/controllers/lab.controller.ts
 import {
   Controller,
   Route,
   Post,
   Put,
   Get,
+  Patch,
   Body,
   Path,
   Request,
@@ -31,7 +31,7 @@ export class LabController extends Controller {
    * Order a new lab service for a patient visit.
    */
   @Post("order")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(201, "Lab Service Ordered")
   @Response(400, "Validation Error or Invalid Input")
   public async orderLab(@Body() requestBody: OrderLabServiceDTO) {
@@ -95,7 +95,7 @@ export class LabController extends Controller {
    * Retrieve the complete lab history for a specific patient visit.
    */
   @Get("visit/{visitId}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(200, "Lab Results Retrieved")
   public async getByVisit(@Path() visitId: string) {
     return await this.labService.getResultsByVisit(visitId);
@@ -105,7 +105,7 @@ export class LabController extends Controller {
    * Fetch lab orders and results for a patient using their MRN
    */
   @Get("patient/mrn/{mrn}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(200, "Lab results retrieved by MRN successfully")
   public async getLabResultsByMrn(@Path() mrn: string, @Request() req: any) {
     const facilityId = req.user?.facilityId;
