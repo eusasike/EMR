@@ -183,7 +183,7 @@ export const updateVitalSignsApi = async (
 ): Promise<VitalSignsRecord> => {
   try {
     const response = await api.put<VitalSignsApiResponse | VitalSignsRecord>(
-      `/v1/vital-signs/${encodeURIComponent(vitalId)}`,
+      `/vital-signs/${encodeURIComponent(vitalId)}`,
       payload,
     );
 
