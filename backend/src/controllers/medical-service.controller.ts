@@ -44,7 +44,7 @@ export class MedicalServiceController extends Controller {
   /**
    * Create a new medical service definition (Admin only) - Automatically scoped to admin's facility
    */
-  @Security("jwt", ["ADMIN"])
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")
@@ -92,7 +92,7 @@ export class MedicalServiceController extends Controller {
    * Retrieve a paginated and searchable list of medical services for the user's facility
    */
   @Get("")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async getServices(
     @Request() request: AuthenticatedRequest,
     @Query() page?: number,
@@ -117,7 +117,7 @@ export class MedicalServiceController extends Controller {
    */
   @Response("404", "Medical Service Not Found")
   @Get("{id}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async getServiceById(@Path() id: string) {
     return await this.medicalServiceService.findById(id);
   }
@@ -125,7 +125,7 @@ export class MedicalServiceController extends Controller {
   /**
    * Update medical service details (Admin only)
    */
-  @Security("jwt", ["ADMIN"])
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Response("404", "Medical Service Not Found")
   @Put("{id}")
   public async updateService(
@@ -181,7 +181,7 @@ export class MedicalServiceController extends Controller {
   /**
    * Record a medical service provided to a patient visit
    */
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("401", "Unauthorized")
   @Response("404", "Patient Visit or Medical Service Not Found")
@@ -211,7 +211,7 @@ export class MedicalServiceController extends Controller {
   /**
    * Update an existing provided service item
    */
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Response("401", "Unauthorized")
   @Response("404", "Provided Service Not Found")
   @Put("provide/{id}")
@@ -238,7 +238,7 @@ export class MedicalServiceController extends Controller {
    * Get all provided services for a patient using their MRN
    */
   @Get("patient/mrn/{mrn}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(200, "Provided services retrieved by MRN")
   public async getByMrn(@Path() mrn: string) {
     return await this.medicalServiceService.getProvidedServicesByMrn(mrn);
@@ -247,14 +247,15 @@ export class MedicalServiceController extends Controller {
   /**
    * Get the latest active visit and its provided services by MRN
    */
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Get("visit/latest/mrn/{mrn}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(200, "Latest active visit retrieved by MRN")
   public async getLatestVisitByMrn(@Path() mrn: string) {
     return await this.medicalServiceService.getLatestVisitByMrn(mrn);
   }
   // 2. Update your Controller method to use the validated input
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Post("prescriptions")
   public async createPrescription(
