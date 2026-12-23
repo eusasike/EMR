@@ -74,7 +74,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="stat-card p-5 bg-white rounded-lg border border-slate-200 shadow-sm flex-1">
             <div className="stat-label text-slate-500 text-xs font-semibold uppercase tracking-wider">
-              Pending Lab Results
+              Pending or Not Verified Lab Results
             </div>
             <div className="stat-value text-3xl font-bold text-amber-600 mt-2">
               {loading ? "..." : dashboardData?.globalPendingLabsCount || 0}
