@@ -22,7 +22,7 @@ import { PrescriptionService } from "../service/clinical/prescription.service";
 export class PrescriptionController extends Controller {
   private prescriptionService = new PrescriptionService();
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Post()
   @SuccessResponse("201", "Created")
   @Response(400, "Bad Request - Validation Error")
@@ -40,7 +40,7 @@ export class PrescriptionController extends Controller {
     );
   }
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Get("pending")
   @SuccessResponse("200", "OK")
   public async getPendingPrescriptions() {

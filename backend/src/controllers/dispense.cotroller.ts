@@ -34,7 +34,7 @@ const dispenseService = new DispenseService();
 @Tags("Pharmacy Dispense")
 export class DispenseController extends Controller {
   @Get("prescriptions")
-  @Security("JWT")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("200", "Success")
   @Response("401", "Unauthorized")
   public async getPendingPrescriptions(
@@ -50,7 +50,7 @@ export class DispenseController extends Controller {
   }
 
   @Get("{id}")
-  @Security("JWT")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("200", "Success")
   @Response("401", "Unauthorized")
   @Response("404", "Not Found")
@@ -63,7 +63,7 @@ export class DispenseController extends Controller {
     return record;
   }
 
-  @Security("JWT", ["ADMIN", "PHARMACIST"])
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")
@@ -100,7 +100,7 @@ export class DispenseController extends Controller {
 
   // src/controllers/phamarcy/dispense.controller.ts
   @Get("prescriptions/mrn/{mrn}")
-  @Security("JWT")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("200", "Success")
   @Response("404", "Not Found")
   public async getPrescriptionsByMrn(

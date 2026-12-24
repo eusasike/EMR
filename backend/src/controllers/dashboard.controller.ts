@@ -29,7 +29,7 @@ export class DashboardController extends Controller {
    * Get facility-based dashboard operational metrics, stock summary, and recent visits
    */
   @Get("overview")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("200", "Dashboard overview retrieved successfully")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")

@@ -29,7 +29,7 @@ import { Region, District } from "@prisma/client";
 
 @Route("api/v1/admin/locations")
 @Tags("Administrative Location Management")
-@Security("jwt")
+@Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
 export class LocationAdminController extends Controller {
   private locationService: LocationService;
 

@@ -41,7 +41,7 @@ interface AuthenticatedRequest extends express.Request {
 
 @Tags("Pharmacy")
 @Route("api/v1/pharmacy")
-@Security("jwt")
+@Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
 export class PharmacyController extends Controller {
   private pharmacyService: PharmacyService;
 
@@ -54,7 +54,7 @@ export class PharmacyController extends Controller {
   // Product Endpoints
   // ==========================================
 
-  @Security("jwt", ["ADMIN"])
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")
@@ -78,7 +78,7 @@ export class PharmacyController extends Controller {
     return await this.pharmacyService.createProduct(facilityId, validatedData);
   }
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Get("products")
   public async getAllProducts(
     @Request() request: AuthenticatedRequest,
@@ -104,6 +104,9 @@ export class PharmacyController extends Controller {
   }
 
   @Get("products/{id}")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
+  @Response(400, "Bad Request")
+  @Response(401, "Unauthorized")
   @Response(404, "Product Not Found")
   public async getProductById(@Path() id: string) {
     return await this.pharmacyService.getProductById(id);
@@ -112,6 +115,7 @@ export class PharmacyController extends Controller {
   @Put("products/{id}")
   @Response(400, "Bad Request - Validation Error")
   @Response(404, "Product Not Found")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async updateProduct(
     @Path() id: string,
     @Body() requestBody: UpdateProductDTO,
@@ -144,6 +148,7 @@ export class PharmacyController extends Controller {
   @Post("batches")
   @SuccessResponse("201", "Created")
   @Response(400, "Bad Request - Validation Error")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async createBatch(
     @Body() requestBody: CreateBatchDTO,
     @Request() request: AuthenticatedRequest,
@@ -168,6 +173,7 @@ export class PharmacyController extends Controller {
   @Put("batches/{id}")
   @Response(400, "Bad Request - Validation Error")
   @Response(404, "Batch Not Found")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async updateBatch(
     @Path() id: string,
     @Body() requestBody: UpdateBatchDTO,
@@ -200,6 +206,7 @@ export class PharmacyController extends Controller {
   @Post("dispense")
   @SuccessResponse("201", "Created")
   @Response(400, "Bad Request - Insufficient Stock or Invalid Input")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   public async dispenseProducts(
     @Body() requestBody: CreateDispenseRecordDTO,
     @Request() request: AuthenticatedRequest,
@@ -231,7 +238,7 @@ export class PharmacyController extends Controller {
   // Prescription Dispensing Endpoints
   // ==========================================
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Get("dispense/prescriptions")
   public async getPendingPrescriptions(
     @Request() request: AuthenticatedRequest,
@@ -245,7 +252,7 @@ export class PharmacyController extends Controller {
     return await this.pharmacyService.getPendingPrescriptions(activeFacilityId);
   }
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Get("dispense/prescriptions/mrn/{mrn}")
   public async getPrescriptionsByMrn(
     @Path() mrn: string,
@@ -263,7 +270,7 @@ export class PharmacyController extends Controller {
     );
   }
 
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Patch("prescriptions/{id}/status")
   @Response(400, "Bad Request - Invalid Status")
   @Response(404, "Prescription Not Found")

@@ -39,7 +39,7 @@ export class BillingController extends Controller {
   /**
    * Create a new itemized invoice
    */
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")
@@ -80,7 +80,7 @@ export class BillingController extends Controller {
    * Retrieve invoice details by ID, including line items and payment history
    */
   @Get("{invoiceId}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @Response("404", "Invoice Not Found")
   public async getInvoiceById(
     @Path() invoiceId: string,
@@ -91,7 +91,7 @@ export class BillingController extends Controller {
   /**
    * Process a payment against an outstanding invoice using the authenticated user's ID
    */
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse("201", "Created")
   @Response("400", "Bad Request")
   @Response("401", "Unauthorized")
@@ -137,7 +137,7 @@ export class BillingController extends Controller {
    * Get all invoices for a patient using their MRN
    */
   @Get("patient/mrn/{mrn}")
-  @Security("jwt")
+  @Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
   @SuccessResponse(200, "Invoices retrieved by MRN")
   public async getInvoicesByMrn(
     @Path() mrn: string,

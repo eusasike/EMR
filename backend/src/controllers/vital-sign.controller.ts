@@ -25,7 +25,7 @@ import { JwtPayload } from "../middlewares/authenticate";
 
 @Tags("Vital Signs")
 @Route("api/v1/vital-signs")
-@Security("jwt")
+@Security("jwt", ["ADMIN", "PHARMACIST", "TECHNICIAN", "DOCTOR", "NURSE"])
 export class VitalSignsController extends Controller {
   private vitalSignsService: VitalSignsService;
   constructor() {
